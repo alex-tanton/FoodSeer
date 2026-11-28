@@ -27,6 +27,10 @@ import FoodSeer.service.AllergenMatcher;
  * normalizes terms, then scanned left to right for the longest lexicon phrase
  * at each position. "PEANUT BUTTER" beats "BUTTER", and "COCONUT MILK"
  * (a false friend) stops "MILK" from matching.</li>
+ * <li>From a "free from", "free of", "does not contain", "contains no" or
+ * "made without" marker to the end of the sentence (or the next
+ * precautionary marker), the text lists allergens the dish does not have and
+ * yields nothing.</li>
  * <li>An allergen followed by "free", or preceded by "no", "non" or
  * "without", is a negation. It removes that allergen, and everything the
  * inherited matcher says it covers, from the rest of the phrase. So
@@ -43,6 +47,14 @@ public final class IngredientAllergenExtractor {
                     + "(facility|plant|kitchen|shared|same|common|equipment|line|fryer)"
                     + "|shared\\s+(equipment|facility|fryer|kitchen|line)"
                     + "|same\\s+(equipment|facility|fryer|kitchen|line)|cross[\\s-]+contact)",
+            Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Start of a "free from" statement inside a sentence. The rest of the
+     * sentence names allergens the dish does not have, so it yields no hits.
+     */
+    private static final Pattern FREE_FROM = Pattern.compile(
+            "\\b(free\\s+(from|of)|does\\s+not\\s+contain|do\\s+not\\s+contain|contains\\s+no|made\\s+without)\\b",
             Pattern.CASE_INSENSITIVE);
 
     /** Where a sentence ends. */
@@ -78,15 +90,50 @@ public final class IngredientAllergenExtractor {
         }
         final Set<String> seen = new LinkedHashSet<>();
         for (final String sentence : SENTENCE_END.split(ingredientsText)) {
-            final Matcher marker = PRECAUTIONARY.matcher(sentence);
-            if (marker.find()) {
-                readPart(sentence.substring(0, marker.start()), false, hits, seen);
-                readPart(sentence.substring(marker.start()), true, hits, seen);
-            } else {
-                readPart(sentence, false, hits, seen);
-            }
+            readSentence(sentence, hits, seen);
         }
         return hits;
+    }
+
+    /**
+     * Reads one sentence. The text before the first marker is ingredients.
+     * From a precautionary marker on, the text is precautionary. From a
+     * "free from" marker on, the text is skipped until the next precautionary
+     * marker, because it lists allergens the dish does not contain.
+     *
+     * @param sentence
+     *            one sentence of the ingredient list
+     * @param hits
+     *            where hits are added
+     * @param seen
+     *            keys of hits already added, to skip duplicates
+     */
+    private static void readSentence(final String sentence, final List<AllergenHit> hits, final Set<String> seen) {
+        final Matcher freeFrom = FREE_FROM.matcher(sentence);
+        final Matcher precaution = PRECAUTIONARY.matcher(sentence);
+        final int freeStart = freeFrom.find() ? freeFrom.start() : -1;
+        final int precautionStart = precaution.find() ? precaution.start() : -1;
+
+        if (freeStart < 0 && precautionStart < 0) {
+            readPart(sentence, false, hits, seen);
+            return;
+        }
+        if (freeStart < 0) {
+            readPart(sentence.substring(0, precautionStart), false, hits, seen);
+            readPart(sentence.substring(precautionStart), true, hits, seen);
+            return;
+        }
+        if (precautionStart < 0) {
+            readPart(sentence.substring(0, freeStart), false, hits, seen);
+            return;
+        }
+        if (precautionStart < freeStart) {
+            readPart(sentence.substring(0, precautionStart), false, hits, seen);
+            readPart(sentence.substring(precautionStart, freeStart), true, hits, seen);
+            return;
+        }
+        readPart(sentence.substring(0, freeStart), false, hits, seen);
+        readPart(sentence.substring(precautionStart), true, hits, seen);
     }
 
     /**

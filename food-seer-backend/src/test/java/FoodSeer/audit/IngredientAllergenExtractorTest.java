@@ -224,6 +224,72 @@ class IngredientAllergenExtractorTest {
                 substances("soybean and/or sesame oil & peanuts or cream"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "Free from peanuts and tree nuts",
+        "Free of gluten, dairy & eggs",
+        "Does not contain eggs",
+        "Contains no milk or soy",
+        "Made without wheat or barley"
+    })
+    void freeFromStatementsYieldNothing(final String text) {
+        assertTrue(IngredientAllergenExtractor.extract(text).isEmpty(), text);
+    }
+
+    @Test
+    void ingredientsBeforeAFreeFromStatementStillCount() {
+        assertEquals(List.of("ALMOND"), substances("Almond flour, honey, free from peanuts"));
+    }
+
+    @Test
+    void aPrecautionAfterAFreeFromStatementStillCounts() {
+        final List<AllergenHit> hits = IngredientAllergenExtractor.extract(
+                "Rice, free from peanuts, may contain sesame");
+        assertEquals(1, hits.size());
+        assertEquals("SESAME", hits.get(0).substance());
+        assertTrue(hits.get(0).precautionary());
+    }
+
+    @Test
+    void aFreeFromStatementAfterAPrecautionEndsIt() {
+        final List<AllergenHit> hits = IngredientAllergenExtractor.extract(
+                "Rice, may contain sesame, free from peanuts");
+        assertEquals(1, hits.size());
+        assertEquals("SESAME", hits.get(0).substance());
+        assertTrue(hits.get(0).precautionary());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "vegan cheese", "vegan butter", "vegan mayo", "plant-based butter", "plant based milk",
+        "sunflower butter", "coconut yogurt", "oat cream", "egg replacer"
+    })
+    void plantBasedAlternativesAreNotAllergens(final String ingredient) {
+        assertTrue(IngredientAllergenExtractor.extract(ingredient).isEmpty(), ingredient);
+    }
+
+    @Test
+    void plantMilksAndButtersKeepTheirBaseAllergen() {
+        assertEquals(List.of("NUT"), substances("nut milk"));
+        assertEquals(List.of("NUT"), substances("mixed nut butter"));
+        assertEquals(List.of("SOY"), substances("soy yogurt"));
+        assertEquals(List.of("CASHEW"), substances("cashew cheese"));
+    }
+
+    @Test
+    void asianSaucesCarryTheirHiddenAllergens() {
+        assertEquals(List.of("SOY"), substances("hoisin sauce"));
+        assertEquals(List.of("SOY", "WHEAT"), substances("teriyaki glaze"));
+        assertEquals(List.of("FISH"), substances("fish sauce"));
+        assertEquals(List.of("OYSTER"), substances("oyster sauce"));
+    }
+
+    @Test
+    void containsStatementsAreReadAsIngredients() {
+        assertEquals(List.of("WHEAT", "MILK", "SOY"),
+                substances("INGREDIENTS: Enriched flour, sugar. CONTAINS: MILK, WHEAT, SOY."));
+    }
+
     @Test
     void wordsInsideOtherWordsDoNotMatch() {
         assertTrue(IngredientAllergenExtractor.extract("doughnut glaze, codex, eggless batter").isEmpty());

@@ -305,6 +305,14 @@ public final class AllergenLexicon {
         phrase("SOY MILK", "SOY");
         phrase("SOY FLOUR", "SOY");
         phrase("SESAME OIL", "SESAME");
+        phrase("NUT MILK", "NUT");
+        phrase("NUT BUTTER", "NUT");
+        phrase("SOY BUTTER", "SOY");
+        phrase("SOY YOGURT", "SOY");
+        phrase("ALMOND YOGURT", "ALMOND");
+        phrase("CASHEW CHEESE", "CASHEW");
+        phrase("HOISIN", "SOY");
+        phrase("TERIYAKI", "SOY", "WHEAT");
 
         // False friends: contain an allergen word but no allergen.
         none("COCONUT MILK");
@@ -339,6 +347,18 @@ public final class AllergenLexicon {
         none("LENTIL PASTA");
         none("OYSTER MUSHROOM");
         none("CRAB APPLE");
+        none("VEGAN CHEESE");
+        none("VEGAN BUTTER");
+        none("VEGAN MAYO");
+        none("VEGAN MAYONNAISE");
+        none("PLANT BASED CHEESE");
+        none("PLANT BASED BUTTER");
+        none("PLANT BASED MILK");
+        none("SUNFLOWER BUTTER");
+        none("SEED BUTTER");
+        none("COCONUT YOGURT");
+        none("OAT CREAM");
+        none("EGG REPLACER");
     }
 
     /** Utility class, not meant to be created. */
