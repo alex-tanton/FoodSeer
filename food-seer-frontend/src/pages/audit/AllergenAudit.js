@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   applyFix,
   auditDish,
@@ -145,7 +145,9 @@ const DishPanel = ({ dish, busy, onSave, onAudit, onFix, onDismiss }) => {
   // The menu table sits below the panel, so scroll the panel into view whenever
   // a different dish is opened. The navigation bar is sticky, so stop just below
   // it instead of letting it cover the top of the panel.
-  useEffect(() => {
+  // useLayoutEffect runs right after the panel is drawn, so the scroll
+  // happens in the same step instead of a moment later.
+  useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) {
       return;

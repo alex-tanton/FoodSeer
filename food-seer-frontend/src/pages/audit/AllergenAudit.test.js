@@ -167,7 +167,7 @@ describe('AllergenAudit', () => {
 
     await userEvent.click(await screen.findByText('Open HUMMUS WRAP'));
     await screen.findByLabelText('Audit of HUMMUS WRAP');
-    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(window.scrollTo).toHaveBeenCalledTimes(1));
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
 
     await userEvent.click(screen.getByText('Add SESAME tag'));
@@ -176,7 +176,7 @@ describe('AllergenAudit', () => {
 
     await userEvent.click(screen.getByText('Open GARDEN SALAD'));
     await screen.findByLabelText('Audit of GARDEN SALAD');
-    expect(window.scrollTo).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(window.scrollTo).toHaveBeenCalledTimes(2));
   });
 
   test('the scroll stops below the sticky navigation bar', async () => {
@@ -197,7 +197,9 @@ describe('AllergenAudit', () => {
     await screen.findByLabelText('Audit of HUMMUS WRAP');
 
     // panel top 500 + scrolled 200, minus the 64px bar and a 16px gap
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 620, behavior: 'smooth' });
+    await waitFor(() =>
+      expect(window.scrollTo).toHaveBeenCalledWith({ top: 620, behavior: 'smooth' })
+    );
 
     window.HTMLElement.prototype.getBoundingClientRect = originalRect;
     window.scrollY = 0;
