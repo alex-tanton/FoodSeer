@@ -86,7 +86,7 @@ public class DriverBatchDemoSeeder {
             newCustomer.setEmail("customer@foodseer.test");
             newCustomer.setPassword(passwordEncoder.encode(PASSWORD));
             newCustomer.setRole("ROLE_USER");
-            userRepository.save(newCustomer);
+            customer = userRepository.save(newCustomer);
         }
 
         // Seed food items with distinct thermal profiles
