@@ -27,6 +27,7 @@ import RescueDeals from './pages/rescue/RescueDeals';
 import RescueManage from './pages/rescue/RescueManage';
 import GroupDiningHub from './pages/group/GroupDiningHub';
 import GroupRoom from './pages/group/GroupRoom';
+import AllergenAudit from './pages/audit/AllergenAudit';
 import { isAuthenticated } from './services/api';
 
 // Protected Route component
@@ -261,6 +262,17 @@ function App() {
               <ProtectedRoute>
                 <AppLayout>
                   <RescueDeals />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/allergen-audit"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AllergenAudit />
                 </AppLayout>
               </ProtectedRoute>
             }

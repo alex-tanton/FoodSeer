@@ -245,6 +245,16 @@ const Navigation = () => {
                 >
                   ⚠️ Allergy Incidents
                 </button>
+
+                <button
+                  className={`nav-link staff ${location.pathname === '/allergen-audit' ? 'active' : ''}`}
+                  onClick={() => {
+                    navigate('/allergen-audit');
+                    setMenuOpen(false);
+                  }}
+                >
+                  🔎 Allergen Audit
+                </button>
               </>
             )}
 
