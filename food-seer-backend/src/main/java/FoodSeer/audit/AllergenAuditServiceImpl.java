@@ -15,8 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import FoodSeer.entity.Food;
+import FoodSeer.entity.SurplusOffer;
 import FoodSeer.exception.ResourceNotFoundException;
 import FoodSeer.repositories.FoodRepository;
+import FoodSeer.repositories.SurplusOfferRepository;
 
 /**
  * Stores ingredient lists, keeps the findings table in step with each audit,
@@ -26,6 +28,10 @@ import FoodSeer.repositories.FoodRepository;
  * existing Food row. The inherited FoodService.updateFood rebuilds the Food
  * from a DTO that has no rating fields, which resets a dish's rating to 0, so
  * it is not used here.
+ *
+ * Surplus offers keep their own copy of the dish's tags (SurplusService copies
+ * them when an offer is published, and reservations and rescue matching read
+ * that copy), so an accepted fix is also added to the dish's live offers.
  */
 @Service
 @Transactional
@@ -40,22 +46,34 @@ public class AllergenAuditServiceImpl implements AllergenAuditService {
     /** Name recorded when the auditor itself closes a finding. */
     static final String AUDITOR = "auditor";
 
+    /** Longest stored evidence text, matching the column size. */
+    static final int MAX_EVIDENCE_LENGTH = 1000;
+
+    /** Longest stored substances text, matching the column size. */
+    static final int MAX_SUBSTANCES_LENGTH = 500;
+
+    /** Separator between evidence phrases in the stored text. */
+    static final String EVIDENCE_SEPARATOR = " | ";
+
     private final FoodRepository foods;
     private final DishIngredientsRepository ingredients;
     private final AuditFindingRepository findings;
+    private final SurplusOfferRepository surplusOffers;
     private final Clock clock;
 
     @Autowired
     public AllergenAuditServiceImpl(final FoodRepository foods, final DishIngredientsRepository ingredients,
-            final AuditFindingRepository findings) {
-        this(foods, ingredients, findings, Clock.systemUTC());
+            final AuditFindingRepository findings, final SurplusOfferRepository surplusOffers) {
+        this(foods, ingredients, findings, surplusOffers, Clock.systemUTC());
     }
 
     AllergenAuditServiceImpl(final FoodRepository foods, final DishIngredientsRepository ingredients,
-            final AuditFindingRepository findings, final Clock clock) {
+            final AuditFindingRepository findings, final SurplusOfferRepository surplusOffers,
+            final Clock clock) {
         this.foods = foods;
         this.ingredients = ingredients;
         this.findings = findings;
+        this.surplusOffers = surplusOffers;
         this.clock = clock;
     }
 
@@ -142,14 +160,16 @@ public class AllergenAuditServiceImpl implements AllergenAuditService {
         final AuditFinding finding = requireOpenFinding(findingId);
         final Food food = requireFood(finding.getFoodId());
 
-        final List<String> updated = AllergenAuditor.withAddedTags(tagsOf(food), List.of(finding.getTag()));
+        final List<String> tagsToAdd = AllergenLexicon.tagsToApply(finding.getTag());
+        final List<String> updated = AllergenAuditor.withAddedTags(tagsOf(food), tagsToAdd);
         food.setAllergies(new ArrayList<>(updated));
         foods.save(food);
+        final int offersUpdated = addTagsToLiveSurplusOffers(food.getId(), tagsToAdd);
 
         finding.setStatus(FindingStatus.FIXED);
         finding.setResolvedAt(clock.instant());
         finding.setResolvedBy(username);
-        finding.setNote("Added the " + finding.getTag() + " tag.");
+        finding.setNote(fixNote(tagsToAdd, offersUpdated));
         findings.save(finding);
 
         final Optional<DishIngredients> saved = ingredients.findByFoodId(food.getId());
@@ -201,6 +221,96 @@ public class AllergenAuditServiceImpl implements AllergenAuditService {
                 findings.countByStatus(FindingStatus.DISMISSED));
     }
 
+    /**
+     * Adds tags to every surplus offer for a dish that can still be reserved:
+     * not expired and with portions left. Closed offers are history and stay as
+     * they were.
+     *
+     * @param foodId
+     *            the dish
+     * @param tagsToAdd
+     *            the tags staff accepted
+     * @return how many offers changed
+     */
+    int addTagsToLiveSurplusOffers(final Long foodId, final List<String> tagsToAdd) {
+        int changed = 0;
+        final List<SurplusOffer> live = surplusOffers
+                .findByExpiresAtAfterAndRemainingPortionsGreaterThanOrderByExpiresAtAsc(clock.instant(), 0);
+        for (final SurplusOffer offer : live) {
+            if (!foodId.equals(offer.getFoodId())) {
+                continue;
+            }
+            final List<String> before = offer.getAllergens() == null ? new ArrayList<>() : offer.getAllergens();
+            final List<String> after = AllergenAuditor.withAddedTags(before, tagsToAdd);
+            if (after.size() != before.size()) {
+                offer.setAllergens(new ArrayList<>(after));
+                surplusOffers.save(offer);
+                changed = changed + 1;
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * @return the note stored on a fixed finding, such as "Added MILK, DAIRY.
+     *         Updated 1 live surplus offer."
+     */
+    static String fixNote(final List<String> tagsAdded, final int offersUpdated) {
+        final StringBuilder note = new StringBuilder("Added ").append(String.join(", ", tagsAdded)).append('.');
+        if (offersUpdated == 1) {
+            note.append(" Updated 1 live surplus offer.");
+        } else if (offersUpdated > 1) {
+            note.append(" Updated ").append(offersUpdated).append(" live surplus offers.");
+        }
+        return note.toString();
+    }
+
+    /**
+     * Joins items for a size-limited column. Items that do not fit are left out
+     * and counted at the end ("+3 more"), and a single item longer than the
+     * limit is shortened, so the text never exceeds the column.
+     *
+     * @param items
+     *            the items, in order
+     * @param separator
+     *            placed between items
+     * @param maxLength
+     *            the column size
+     * @return the joined text, at most maxLength characters
+     */
+    static String joinWithin(final List<String> items, final String separator, final int maxLength) {
+        if (items.isEmpty()) {
+            return "";
+        }
+        // the longest ending we could need, kept free until the last item
+        final String longestEnding = separator + "+" + items.size() + " more";
+        final StringBuilder joined = new StringBuilder();
+        int kept = 0;
+        for (final String item : items) {
+            final String piece = kept == 0 ? item : separator + item;
+            final boolean isLastItem = kept == items.size() - 1;
+            final int room = isLastItem ? maxLength : maxLength - longestEnding.length();
+            if (joined.length() + piece.length() > room) {
+                break;
+            }
+            joined.append(piece);
+            kept = kept + 1;
+        }
+        if (kept == 0) {
+            // the first item alone is too long, so keep a shortened copy of it
+            final String shortened = "...";
+            final int endingRoom = items.size() > 1 ? longestEnding.length() : 0;
+            final int room = maxLength - endingRoom - shortened.length();
+            joined.append(items.get(0), 0, room).append(shortened);
+            kept = 1;
+        }
+        final int left = items.size() - kept;
+        if (left > 0) {
+            joined.append(separator).append('+').append(left).append(" more");
+        }
+        return joined.toString();
+    }
+
     /** How many findings a sync created, and how many are open after it. */
     record SyncResult(int created, int open) {
     }
@@ -243,8 +353,8 @@ public class AllergenAuditServiceImpl implements AllergenAuditService {
                 finding.setResolvedBy(AUDITOR);
                 finding.setNote("No longer missing when the dish was audited again.");
             } else {
-                finding.setSubstances(String.join(",", gap.substances()));
-                finding.setEvidence(String.join(" | ", gap.evidence()));
+                finding.setSubstances(joinWithin(gap.substances(), ",", MAX_SUBSTANCES_LENGTH));
+                finding.setEvidence(joinWithin(gap.evidence(), EVIDENCE_SEPARATOR, MAX_EVIDENCE_LENGTH));
                 stillOpen.add(gap.tag());
             }
             findings.save(finding);
@@ -255,14 +365,14 @@ public class AllergenAuditServiceImpl implements AllergenAuditService {
             if (stillOpen.contains(gap.tag())) {
                 continue;
             }
-            final String evidence = String.join(" | ", gap.evidence());
+            final String evidence = joinWithin(gap.evidence(), EVIDENCE_SEPARATOR, MAX_EVIDENCE_LENGTH);
             if (wasDismissed(existing, gap.tag(), evidence)) {
                 continue;
             }
             final AuditFinding finding = new AuditFinding();
             finding.setFoodId(food.getId());
             finding.setTag(gap.tag());
-            finding.setSubstances(String.join(",", gap.substances()));
+            finding.setSubstances(joinWithin(gap.substances(), ",", MAX_SUBSTANCES_LENGTH));
             finding.setEvidence(evidence);
             finding.setStatus(FindingStatus.OPEN);
             finding.setCreatedAt(now);

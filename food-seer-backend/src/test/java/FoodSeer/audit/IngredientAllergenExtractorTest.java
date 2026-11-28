@@ -194,7 +194,7 @@ class IngredientAllergenExtractorTest {
     @Test
     void hitsCarryTheMenuTagThatDeclaresThem() {
         final List<AllergenHit> hits = IngredientAllergenExtractor.extract("pecans, shrimp, barley");
-        assertEquals("TREE NUTS", hits.get(0).tag());
+        assertEquals("TREE-NUTS", hits.get(0).tag());
         assertEquals("SHELLFISH", hits.get(1).tag());
         assertEquals("GLUTEN", hits.get(2).tag());
     }

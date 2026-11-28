@@ -41,7 +41,7 @@ class AllergenAuditorTest {
     void substancesUnderTheSameTagAreGroupedTogether() {
         final AuditReport report = AllergenAuditor.audit("cashews, pecans, raisins", List.of());
         assertEquals(1, report.missing().size());
-        assertEquals("TREE NUTS", report.missing().get(0).tag());
+        assertEquals("TREE-NUTS", report.missing().get(0).tag());
         assertEquals(List.of("CASHEW", "PECAN"), report.missing().get(0).substances());
         assertEquals(List.of("cashews", "pecans"), report.missing().get(0).evidence());
     }
@@ -60,6 +60,7 @@ class AllergenAuditorTest {
         "barley, Gluten",
         "cashews, NUTS",
         "pecans, TREE NUTS",
+        "pecans, TREE-NUTS",
         "anchovies, FISH",
         "shrimp, SHELLFISH",
         "calamari, Shellfish",
@@ -73,7 +74,7 @@ class AllergenAuditorTest {
 
     @ParameterizedTest
     @CsvSource({
-        "cashews, ALMONDS, TREE NUTS",
+        "cashews, ALMONDS, TREE-NUTS",
         "barley, WHEAT, GLUTEN",
         "shrimp, FISH, SHELLFISH",
         "anchovies, SHELLFISH, FISH",
@@ -89,7 +90,7 @@ class AllergenAuditorTest {
     void mayContainIsAdvisoryAndNeverAMissingTag() {
         final AuditReport report = AllergenAuditor.audit("oats, honey. May contain tree nuts.", List.of());
         assertTrue(report.clean());
-        assertEquals(List.of("TREE NUTS"), report.precautionary());
+        assertEquals(List.of("TREE-NUTS"), report.precautionary());
     }
 
     @Test
@@ -101,7 +102,7 @@ class AllergenAuditorTest {
     @Test
     void mayContainForATagThatIsAlreadyMissingIsOnlyReportedAsMissing() {
         final AuditReport report = AllergenAuditor.audit("almonds. May contain walnuts.", List.of());
-        assertEquals(List.of("TREE NUTS"), report.suggestedTags());
+        assertEquals(List.of("TREE-NUTS"), report.suggestedTags());
         assertTrue(report.precautionary().isEmpty());
     }
 

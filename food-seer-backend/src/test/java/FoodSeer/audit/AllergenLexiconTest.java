@@ -102,4 +102,37 @@ class AllergenLexiconTest {
         assertNotNull(AllergenLexicon.substancesOf("TEXTURED VEGETABLE PROTEIN"));
         assertNotNull(AllergenLexicon.substancesOf("CREAM OF TARTAR"));
     }
+
+    /** Allergen names seeded by the inherited DataInitializer. */
+    private static final List<String> APP_ALLERGENS = List.of("MILK", "LACTOSE", "EGGS", "FISH", "SHELLFISH",
+            "TREE-NUTS", "PEANUTS", "WHEAT", "GLUTEN", "SOY", "SESAME", "CORN", "SULFITES", "MUSTARD", "MEAT",
+            "BEEF", "PORK", "POULTRY", "GELATIN", "CAFFEINE", "DAIRY");
+
+    @Test
+    void everyFixTagIsSpelledLikeTheAppsAllergenList() {
+        for (final String tag : AllergenLexicon.tags()) {
+            assertTrue(APP_ALLERGENS.contains(tag), tag);
+            for (final String applied : AllergenLexicon.tagsToApply(tag)) {
+                assertTrue(APP_ALLERGENS.contains(applied), tag + " applies " + applied);
+            }
+        }
+    }
+
+    @Test
+    void treeNutsUsesTheHyphenatedSpelling() {
+        assertEquals("TREE-NUTS", AllergenLexicon.tagFor("ALMOND"));
+        assertEquals("TREE-NUTS", AllergenLexicon.tagFor("TREE NUT"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "MILK, MILK|DAIRY",
+        "WHEAT, WHEAT|GLUTEN",
+        "SESAME, SESAME",
+        "TREE-NUTS, TREE-NUTS",
+        "GLUTEN, GLUTEN"
+    })
+    void tagsToApplyAddsTheCompanionSpelling(final String tag, final String expected) {
+        assertEquals(List.of(expected.split("\\|")), AllergenLexicon.tagsToApply(tag));
+    }
 }

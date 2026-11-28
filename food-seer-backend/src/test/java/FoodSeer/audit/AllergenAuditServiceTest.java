@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,17 +18,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
+import FoodSeer.dto.SurplusOfferRequest;
+import FoodSeer.dto.SurplusReservationRequest;
 import FoodSeer.entity.Food;
+import FoodSeer.entity.SurplusOffer;
+import FoodSeer.entity.User;
 import FoodSeer.exception.ResourceNotFoundException;
 import FoodSeer.repositories.FoodRepository;
+import FoodSeer.repositories.SurplusOfferRepository;
+import FoodSeer.repositories.UserRepository;
 import FoodSeer.service.AllergenMatcher;
+import FoodSeer.service.SurplusService;
 
 /**
  * The staff workflow on real tables (H2): saving ingredients, keeping findings
  * in step, applying fixes and dismissing findings. Each test rolls back.
  */
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
-@Import(AllergenAuditServiceImpl.class)
+@Import({ AllergenAuditServiceImpl.class, SurplusService.class })
 class AllergenAuditServiceTest {
 
     @Autowired
@@ -40,6 +49,15 @@ class AllergenAuditServiceTest {
 
     @Autowired
     private DishIngredientsRepository ingredients;
+
+    @Autowired
+    private SurplusService surplus;
+
+    @Autowired
+    private SurplusOfferRepository surplusOffers;
+
+    @Autowired
+    private UserRepository users;
 
     private Food hummus;
     private Food salad;
@@ -62,6 +80,153 @@ class AllergenAuditServiceTest {
         }
         assertEquals(1, matching.size(), "findings with status " + status);
         return matching.get(0);
+    }
+
+    // Companion tags
+
+    @Test
+    void fixingMilkAlsoAddsDairy() {
+        service.saveIngredients(salad.getId(), "greens, parmesan", "staff_sam");
+        final AuditFinding open = onlyFinding(salad.getId(), FindingStatus.OPEN);
+        assertEquals("MILK", open.getTag());
+
+        final AuditDtos.DishAudit view = service.applyFix(open.getId(), "staff_sam");
+
+        assertEquals(AuditDtos.CLEAN, view.status());
+        assertEquals(List.of("MILK", "DAIRY"), foods.findById(salad.getId()).orElseThrow().getAllergies());
+        assertEquals("Added MILK, DAIRY.", onlyFinding(salad.getId(), FindingStatus.FIXED).getNote());
+    }
+
+    @Test
+    void fixingWheatAlsoAddsGluten() {
+        service.saveIngredients(salad.getId(), "greens, wheat flour", "staff_sam");
+        final AuditFinding open = onlyFinding(salad.getId(), FindingStatus.OPEN);
+        assertEquals("WHEAT", open.getTag());
+
+        service.applyFix(open.getId(), "staff_sam");
+
+        assertEquals(List.of("WHEAT", "GLUTEN"), foods.findById(salad.getId()).orElseThrow().getAllergies());
+    }
+
+    @Test
+    void aDishTaggedGlutenAlreadyCoversWheat() {
+        // hummus already declares GLUTEN, which customers avoiding wheat also match
+        final AuditDtos.DishAudit view = service.saveIngredients(hummus.getId(), "chickpeas, wheat flour",
+                "staff_sam");
+
+        assertEquals(AuditDtos.CLEAN, view.status());
+        assertTrue(findings.findByFoodIdOrderByCreatedAtAscIdAsc(hummus.getId()).isEmpty());
+        assertEquals(List.of("GLUTEN"), foods.findById(hummus.getId()).orElseThrow().getAllergies());
+    }
+
+    // Live surplus offers
+
+    private Long publishHummusOffer(final Instant now) {
+        return surplus.publish(new SurplusOfferRequest(hummus.getId(), "Chickpeas, tahini, pita",
+                new BigDecimal("3.00"), 4, "Front desk", now.minusSeconds(60), now.plusSeconds(7200),
+                now.plusSeconds(3600))).id();
+    }
+
+    private SurplusOffer savedOffer(final Long foodId, final Instant expiresAt, final int portions) {
+        final SurplusOffer offer = new SurplusOffer();
+        offer.setFoodId(foodId);
+        offer.setFoodName("AUDIT OFFER");
+        offer.setAllergens(new ArrayList<>(List.of("GLUTEN")));
+        offer.setIngredients("Chickpeas, tahini");
+        offer.setOriginalPrice(new BigDecimal("9.00"));
+        offer.setDiscountedPrice(new BigDecimal("3.00"));
+        offer.setRemainingPortions(portions);
+        offer.setPickupLocation("Front desk");
+        offer.setPickupStart(expiresAt.minusSeconds(3600));
+        offer.setPickupEnd(expiresAt.plusSeconds(3600));
+        offer.setExpiresAt(expiresAt);
+        offer.setCreatedAt(expiresAt.minusSeconds(7200));
+        return surplusOffers.save(offer);
+    }
+
+    @Test
+    void aFixReachesLiveSurplusOffersSoReservationsAreBlocked() {
+        final Instant now = Instant.now();
+        users.save(User.builder().username("audit-sesame-customer").email("audit-sesame@test.example")
+                .password("unused").dietaryRestrictions("sesame").build());
+        final Long offerId = publishHummusOffer(now);
+        assertEquals(List.of("GLUTEN"), surplusOffers.findById(offerId).orElseThrow().getAllergens());
+
+        service.saveIngredients(hummus.getId(), "chickpeas, tahini", "staff_sam");
+        service.applyFix(onlyFinding(hummus.getId(), FindingStatus.OPEN).getId(), "staff_sam");
+
+        assertEquals(List.of("GLUTEN", "SESAME"), surplusOffers.findById(offerId).orElseThrow().getAllergens());
+        assertEquals("Added SESAME. Updated 1 live surplus offer.",
+                onlyFinding(hummus.getId(), FindingStatus.FIXED).getNote());
+        assertThrows(IllegalArgumentException.class, () -> surplus.reserve(offerId, "audit-sesame-customer",
+                new SurplusReservationRequest(1, now.plusSeconds(600))));
+    }
+
+    @Test
+    void closedOffersAndOtherDishesKeepTheirTags() {
+        final Instant now = Instant.now();
+        final SurplusOffer expired = savedOffer(hummus.getId(), now.minusSeconds(600), 3);
+        final SurplusOffer soldOut = savedOffer(hummus.getId(), now.plusSeconds(3600), 0);
+        final SurplusOffer otherDish = savedOffer(salad.getId(), now.plusSeconds(3600), 3);
+
+        service.saveIngredients(hummus.getId(), "chickpeas, tahini", "staff_sam");
+        service.applyFix(onlyFinding(hummus.getId(), FindingStatus.OPEN).getId(), "staff_sam");
+
+        assertEquals(List.of("GLUTEN"), surplusOffers.findById(expired.getId()).orElseThrow().getAllergens());
+        assertEquals(List.of("GLUTEN"), surplusOffers.findById(soldOut.getId()).orElseThrow().getAllergens());
+        assertEquals(List.of("GLUTEN"), surplusOffers.findById(otherDish.getId()).orElseThrow().getAllergens());
+        assertEquals("Added SESAME.", onlyFinding(hummus.getId(), FindingStatus.FIXED).getNote());
+    }
+
+    // Long ingredient lists
+
+    private static String longMilkList() {
+        final StringBuilder text = new StringBuilder("rice");
+        for (int lot = 1; lot <= 50; lot++) {
+            text.append(", organic whole milk lot ").append(lot);
+        }
+        return text.toString();
+    }
+
+    @Test
+    void aLongIngredientListSavesWithEvidenceThatFitsTheColumn() {
+        final String text = longMilkList();
+        assertTrue(text.length() > AllergenAuditServiceImpl.MAX_EVIDENCE_LENGTH);
+
+        service.saveIngredients(salad.getId(), text, "staff_sam");
+        findings.flush();
+
+        final AuditFinding open = onlyFinding(salad.getId(), FindingStatus.OPEN);
+        assertTrue(open.getEvidence().length() <= AllergenAuditServiceImpl.MAX_EVIDENCE_LENGTH);
+        assertTrue(open.getEvidence().startsWith("organic whole milk lot 1 | "));
+        assertTrue(open.getEvidence().endsWith(" more"));
+    }
+
+    @Test
+    void aDismissedLongFindingStaysDismissedWhenTheSameListIsSavedAgain() {
+        final String text = longMilkList();
+        service.saveIngredients(salad.getId(), text, "staff_sam");
+        service.dismiss(onlyFinding(salad.getId(), FindingStatus.OPEN).getId(), "Milk is listed on the menu board",
+                "staff_sam");
+
+        service.saveIngredients(salad.getId(), text, "staff_sam");
+
+        onlyFinding(salad.getId(), FindingStatus.DISMISSED);
+        assertTrue(findings.findByFoodIdOrderByCreatedAtAscIdAsc(salad.getId()).stream()
+                .noneMatch(finding -> finding.getStatus() == FindingStatus.OPEN));
+    }
+
+    @Test
+    void joinWithinKeepsShortListsWhole() {
+        assertEquals("a | b", AllergenAuditServiceImpl.joinWithin(List.of("a", "b"), " | ", 1000));
+        assertEquals("", AllergenAuditServiceImpl.joinWithin(List.of(), " | ", 1000));
+    }
+
+    @Test
+    void joinWithinShortensASingleOverlongItem() {
+        final String joined = AllergenAuditServiceImpl.joinWithin(List.of("x".repeat(1500), "y"), " | ", 1000);
+        assertEquals(1000, joined.length());
+        assertTrue(joined.endsWith("... | +1 more"));
     }
 
     // Menu and dish views
@@ -213,7 +378,7 @@ class AllergenAuditServiceTest {
         final AuditFinding fixed = onlyFinding(hummus.getId(), FindingStatus.FIXED);
         assertEquals("staff_sam", fixed.getResolvedBy());
         assertNotNull(fixed.getResolvedAt());
-        assertEquals("Added the SESAME tag.", fixed.getNote());
+        assertEquals("Added SESAME.", fixed.getNote());
     }
 
     @Test
@@ -338,7 +503,7 @@ class AllergenAuditServiceTest {
         assertEquals(List.of("SOY"), view.unsupported());
         assertEquals(1, view.history().size());
         assertEquals(FindingStatus.FIXED, view.history().get(0).status());
-        assertEquals(List.of("SOY", "TREE NUTS"), view.tags());
+        assertEquals(List.of("SOY", "TREE-NUTS"), view.tags());
     }
 
     @Test

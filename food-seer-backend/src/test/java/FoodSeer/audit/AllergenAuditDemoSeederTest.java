@@ -79,7 +79,7 @@ class AllergenAuditDemoSeederTest {
 
     @Test
     void fiveDishesNeedReviewWithTheExpectedMissingTags() {
-        assertEquals(List.of("TREE NUTS", "MILK", "SESAME"), byName.get("QUINOA SALAD").missingTags());
+        assertEquals(List.of("TREE-NUTS", "MILK", "SESAME"), byName.get("QUINOA SALAD").missingTags());
         assertEquals(List.of("MILK", "EGGS", "WHEAT"), byName.get("GARDEN SALAD").missingTags());
         assertEquals(List.of("GLUTEN"), byName.get("VEGETABLE SOUP").missingTags());
         assertEquals(List.of("PEANUTS", "WHEAT"), byName.get("TOFU BOWL").missingTags());
@@ -95,7 +95,7 @@ class AllergenAuditDemoSeederTest {
             assertEquals(AuditDtos.CLEAN, byName.get(name).status(), name);
         }
         final AuditDtos.DishAudit fruit = audit.dish(byName.get("FRUIT SALAD").foodId());
-        assertEquals(List.of("TREE NUTS"), fruit.precautionary());
+        assertEquals(List.of("TREE-NUTS"), fruit.precautionary());
     }
 
     @Test

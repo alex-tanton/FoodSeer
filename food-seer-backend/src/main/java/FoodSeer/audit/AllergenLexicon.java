@@ -34,16 +34,32 @@ public final class AllergenLexicon {
     /** Ingredient phrase (normalized) to the substances it contains. */
     private static final Map<String, List<String>> PHRASES = new HashMap<>();
 
-    /** The menu tags the auditor can suggest, in the order the app lists them. */
-    private static final List<String> TAGS = List.of("PEANUTS", "TREE NUTS", "MILK", "EGGS", "FISH",
+    /**
+     * The menu tags the auditor can suggest, spelled exactly as the inherited
+     * allergen list (DataInitializer, the Allergen table) spells them. Some
+     * inherited pages, such as Quiz.js and PersonalDiet.js, compare tags as
+     * plain lower-case strings, so "TREE NUTS" would not match a customer's
+     * "TREE-NUTS".
+     */
+    private static final List<String> TAGS = List.of("PEANUTS", "TREE-NUTS", "MILK", "EGGS", "FISH",
             "SHELLFISH", "WHEAT", "GLUTEN", "SOY", "SESAME", "MUSTARD", "SULFITES");
+
+    /**
+     * Tags added together when a fix is accepted. The inherited menu tags milk
+     * dishes with both MILK and DAIRY, and wheat dishes with both WHEAT and
+     * GLUTEN, because customers can pick either name; exact-string filters only
+     * catch the dish when it carries the name the customer picked.
+     */
+    private static final Map<String, List<String>> TAGS_TO_APPLY = Map.of(
+            "MILK", List.of("MILK", "DAIRY"),
+            "WHEAT", List.of("WHEAT", "GLUTEN"));
 
     /** Number of words in the longest phrase, so the extractor knows how far to look. */
     private static int longestPhraseWords = 1;
 
     static {
         tag("PEANUTS", "PEANUT");
-        tag("TREE NUTS", "TREE NUT", "NUT", "ALMOND", "WALNUT", "CASHEW", "PECAN", "PISTACHIO", "HAZELNUT",
+        tag("TREE-NUTS", "TREE NUT", "NUT", "ALMOND", "WALNUT", "CASHEW", "PECAN", "PISTACHIO", "HAZELNUT",
                 "MACADAMIA", "BRAZIL NUT", "PINE NUT", "CHESTNUT");
         tag("MILK", "MILK");
         tag("EGGS", "EGG");
@@ -370,7 +386,7 @@ public final class AllergenLexicon {
      * Records which menu tag declares each substance.
      *
      * @param tag
-     *            the menu tag, such as "TREE NUTS"
+     *            the menu tag, such as "TREE-NUTS"
      * @param substances
      *            the substances that tag stands for
      */
@@ -477,11 +493,27 @@ public final class AllergenLexicon {
      *
      * @param substance
      *            a substance produced by this lexicon, such as "CASHEW"
-     * @return the menu tag, such as "TREE NUTS", or null for an unknown
+     * @return the menu tag, such as "TREE-NUTS", or null for an unknown
      *         substance
      */
     public static String tagFor(final String substance) {
         return TAG_FOR_SUBSTANCE.get(substance);
+    }
+
+    /**
+     * Gives every tag to add when staff accept a missing tag.
+     *
+     * @param tag
+     *            a tag from {@link #tags()}, such as "MILK"
+     * @return the tag plus its companion spellings, such as ["MILK", "DAIRY"];
+     *         just the tag itself when it has none
+     */
+    public static List<String> tagsToApply(final String tag) {
+        final List<String> companions = TAGS_TO_APPLY.get(tag);
+        if (companions != null) {
+            return companions;
+        }
+        return List.of(tag);
     }
 
     /**
