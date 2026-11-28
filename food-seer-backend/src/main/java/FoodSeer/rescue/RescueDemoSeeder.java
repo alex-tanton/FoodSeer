@@ -122,6 +122,11 @@ public class RescueDemoSeeder {
 
     private User user(final String username, final String role, final String restrictions,
             final String costPreference) {
+        // Other demo seeders can create the same demo customers first; reuse them.
+        final Optional<User> existing = users.findByUsername(username);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
         return users.save(User.builder().username(username).email(username + "@demo.foodseer")
                 .password(passwordEncoder.encode(PASSWORD)).role(role).dietaryRestrictions(restrictions)
                 .costPreference(costPreference).build());
