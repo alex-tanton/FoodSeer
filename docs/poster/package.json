@@ -1,0 +1,12 @@
+{
+  "name": "foodseer-project-poster",
+  "private": true,
+  "scripts": {
+    "capture": "node capture.cjs",
+    "render": "node render.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "qrcode": "1.5.4"
+  }
+}

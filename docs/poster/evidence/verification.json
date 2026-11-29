@@ -1,0 +1,195 @@
+{
+  "source_commit": "a616633a42c91809093977e7c8419e5cef197444",
+  "backend": {
+    "scope": "audit, rescue, SurplusServiceTest, SurplusPersistenceTest; excludes review regression harness",
+    "command": "JAVA_HOME=<Java 21 runtime> mvn -Dspring.jpa.database-platform=org.hibernate.dialect.H2Dialect -Dtest='FoodSeer.audit.*Test,FoodSeer.rescue.*Test,SurplusServiceTest,SurplusPersistenceTest,!FoodSeer.audit.Pr23ReviewRegressionTest' surefire:test",
+    "totals": {
+      "tests": 403,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "FoodSeer.audit.AllergenAuditControllerTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.audit.AllergenAuditDemoSeederTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.audit.AllergenAuditServiceTest",
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.audit.AllergenAuditorTest",
+        "tests": 33,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.audit.AllergenLexiconTest",
+        "tests": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.audit.IngredientAllergenExtractorTest",
+        "tests": 92,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.NotificationKindTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueCandidateFactoryTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueControllerTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueDemoSeederTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueMatcherAllergenTest",
+        "tests": 35,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueMatcherFilterTest",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueMatcherRankingTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescuePersistenceTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescuePolicyTest",
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueReasonsTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueServiceTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.rescue.RescueStatsServiceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.service.SurplusPersistenceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "FoodSeer.service.SurplusServiceTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "frontend": {
+    "command": "CI=true npm test -- --watchAll=false --runInBand",
+    "summary": [
+      "Test Suites: 19 passed, 19 total",
+      "Tests:       143 passed, 143 total",
+      "Snapshots:   0 total",
+      "Time:        11.616 s"
+    ]
+  },
+  "benchmarks": {
+    "command": "mvn -Dtest='M0RescueEval,M0DriverBatchEval,M0GroupDiningEval' surefire:test",
+    "reports": [
+      "m0-rescue-report.md",
+      "m0-driver-batch-report.md",
+      "m0-group-dining-report.md"
+    ]
+  },
+  "poster_export": {
+    "page_count": 1,
+    "page_size_points": [
+      612,
+      792
+    ],
+    "preview_pixels": [
+      1632,
+      2112
+    ],
+    "layout_overflow": [],
+    "qr_decode": {
+      "foodseer-poster.png": [
+        "https://github.com/alex-tanton/FoodSeer",
+        "https://github.com/alex-tanton/FoodSeer/discussions/3"
+      ],
+      "foodseer-poster-pdf-check.png": [
+        "https://github.com/alex-tanton/FoodSeer",
+        "https://github.com/alex-tanton/FoodSeer/discussions/3"
+      ]
+    },
+    "video": "URL and QR intentionally left as placeholders at the user\u2019s request"
+  }
+}

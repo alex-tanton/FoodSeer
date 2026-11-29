@@ -1,0 +1,41 @@
+{
+  "group": "11",
+  "members": [
+    "Alex Tanton",
+    "Rohan Patel",
+    "Neelan Patel",
+    "Srikar Desemsetti",
+    "Kushal Upreti"
+  ],
+  "repository": "https://github.com/alex-tanton/FoodSeer",
+  "discussion": "https://github.com/alex-tanton/FoodSeer/discussions/3",
+  "walkthrough": null,
+  "walkthrough_placeholder": "[ADD TEAM WALKTHROUGH VIDEO URL]",
+  "source_commit": "a616633a42c91809093977e7c8419e5cef197444",
+  "fork_point": "9bde2b8eded9dcc5f07148d9af88e368c3f027c9",
+  "sources": {
+    "requirements": "https://github.com/txt/se26f/blob/main/docs/submit/1/poster.md",
+    "parent": "https://github.com/DemarisKeleta/CSC510-Section2-Group7-Proj3",
+    "original": "https://github.com/rishi082000/CSC510-Section2-Group7-Proj3",
+    "team_discussion": "https://github.com/alex-tanton/FoodSeer/discussions/3",
+    "marketplace": "https://github.com/alex-tanton/FoodSeer/pull/4",
+    "rescue": "https://github.com/alex-tanton/FoodSeer/pull/5",
+    "group_dining": "https://github.com/alex-tanton/FoodSeer/pull/18",
+    "meal_planner": "https://github.com/alex-tanton/FoodSeer/pull/20",
+    "driver_batches": "https://github.com/alex-tanton/FoodSeer/pull/22",
+    "allergen_auditor": "https://github.com/alex-tanton/FoodSeer/pull/23"
+  },
+  "verification": {
+    "frontend": "143 tests / 19 suites passed: CI=true npm test -- --watchAll=false --runInBand",
+    "backend": "403/403 tests passed in a fresh focused audit/rescue/surplus run on this checkout. Scope, command and per-suite counts are in evidence/verification.json; excludes the separate review regression class.",
+    "benchmarks": "M0RescueEval, M0GroupDiningEval and M0DriverBatchEval rerun on this checkout; reports preserved in evidence/.",
+    "screenshots": "Actual React application and Spring Boot demo profile on an in-memory H2 database. Screenshot excerpts preserve the live UI. No mock responses or invented screens.",
+    "limitations": "Benchmark results describe synthetic workloads, not measured real-world waste reduction or delivery performance. The weekly meal planner's original acceptance claim missed its absolute target; no all-features-pass or complete-allergen-safety claim is made.",
+    "video": "Intentionally left as a placeholder at the user's request. The inherited Group 5 video is not reused."
+  },
+  "asset_credits": {
+    "screenshots": "FoodSeer demo UI, captured locally for this poster.",
+    "fonts": "Inter by Rasmus Andersson, SIL Open Font License 1.1; license in assets/fonts/.",
+    "stack_icons": "Java, React, Spring, MySQL and GitHub Actions from devicons/devicon, MIT; license in assets/stack/. Ollama from simple-icons/simple-icons (CC0). Technology names and logos belong to their respective owners."
+  }
+}

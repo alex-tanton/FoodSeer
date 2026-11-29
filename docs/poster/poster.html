@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodSeer — Team 11 Project Poster</title>
+  <style>
+    @font-face { font-family: Inter; src: url('assets/fonts/Inter-Regular.ttf'); font-weight: 400; }
+    @font-face { font-family: Inter; src: url('assets/fonts/Inter-SemiBold.ttf'); font-weight: 600; }
+    @font-face { font-family: Inter; src: url('assets/fonts/Inter-ExtraBold.ttf'); font-weight: 800; }
+    @page { size: letter portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    :root { --ink: #112f26; --green: #225540; --lime: #d8f58a; --cream: #f6f4eb; --line: #cdd5c7; --muted: #4c6055; --orange: #c15c30; }
+    body { margin: 0; background: #dedfd8; font-family: Inter, sans-serif; color: var(--ink); }
+    .sheet { width: 816px; height: 1056px; padding: 24px; margin: 0 auto; background: var(--cream); display: grid;
+      grid-template-rows: 124px 78px 270px 116px 162px 52px 120px 30px; gap: 8px; }
+    h1, h2, h3, p, figure { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    .eyebrow { text-transform: uppercase; letter-spacing: 1.4px; font-size: 8px; font-weight: 800; }
+    .hero { background: var(--ink); color: white; border-radius: 12px; padding: 15px 20px; position: relative; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; color: #d7e8d7; }
+    .team-badge { padding: 4px 9px; border: 1px solid #688175; border-radius: 20px; font-size: 8px; font-weight: 600; }
+    h1 { font-size: 48px; line-height: 1; font-weight: 800; letter-spacing: -2.3px; margin-top: 5px; }
+    .tagline { font-size: 13px; color: var(--lime); letter-spacing: -.2px; font-weight: 600; margin-top: 7px; }
+    .hero-art { position: absolute; right: 25px; top: 32px; width: 174px; height: 80px; }
+    .intro { display: grid; grid-template-rows: 14px 42px 14px; gap: 4px; }
+    .members { font-size: 9px; font-weight: 600; padding-left: 2px; }
+    .mission { font-size: 9.6px; line-height: 1.45; max-width: 758px; }
+    .stakeholders { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 4px; font-size: 7.7px; }
+    .stakeholders b { color: var(--green); }
+    .section-title { display: flex; justify-content: space-between; align-items: baseline; height: 25px; }
+    .section-title h2 { font-size: 17px; letter-spacing: -.6px; font-weight: 800; }
+    .section-title span { font-size: 7px; color: var(--muted); }
+    .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: 245px; }
+    .column { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 10px; }
+    .column-heading { display: flex; gap: 7px; align-items: center; margin-bottom: 7px; }
+    .number { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--lime); font-size: 9px; font-weight: 800; flex-shrink: 0; }
+    h3 { font-size: 11px; font-weight: 800; letter-spacing: -.25px; }
+    .screen { height: 103px; margin-bottom: 7px; border: 1px solid #dfe4dc; border-radius: 5px; background: #fff; overflow: hidden; }
+    .screen img { width: 100%; height: 90px; object-fit: contain; object-position: center; display: block; }
+    .screen figcaption { background: #eef2eb; height: 12px; padding: 2px 4px; font-size: 6px; color: var(--muted); }
+    .feature { font-size: 8px; line-height: 1.4; margin-top: 6px; }
+    .feature b { display: block; color: var(--green); font-size: 8.7px; margin-bottom: 1px; }
+    .feature a { border-bottom: 1px solid #c4d1bd; }
+    .evidence { border-radius: 9px; padding: 10px 12px; background: var(--ink); color: white; display: grid; grid-template-rows: 12px 48px 12px 18px; gap: 2px; }
+    .evidence .eyebrow { color: var(--lime); font-size: 7.5px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .metric { padding: 3px 12px; border-left: 1px solid #52695d; }
+    .metric:first-child { border: 0; padding-left: 0; }
+    .metric strong { display: block; font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: -.9px; }
+    .metric small { font-size: 7.6px; display: block; margin-top: 2px; color: #e2ecdf; }
+    .benchmark-note { font-size: 6.7px; color: #c1d0c2; }
+    .test-strip { display: flex; align-items: center; gap: 9px; border-top: 1px solid #52695d; padding-top: 4px; font-size: 7.7px; }
+    .test-strip b { color: var(--lime); }
+    .test-strip .scope { margin-left: auto; font-size: 6.7px; color: #c1d0c2; }
+    .roadmap { display: grid; grid-template-rows: 23px 139px; }
+    .milestone-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .milestone-column { padding: 7px 9px; border-top: 3px solid #adb9a6; background: #eaece2; border-radius: 0 0 6px 6px; }
+    .milestone-column.now { background: #e5eed4; border-top-color: #3c6a40; }
+    .milestone-column.future { background: #f2e9dc; border-top-color: var(--orange); }
+    .phase { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5px; }
+    .phase b { font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+    .phase small { font-size: 6.3px; color: var(--muted); }
+    .milestone { font-size: 7.5px; line-height: 1.35; margin-bottom: 5px; }
+    .milestone:last-child { margin-bottom: 0; }
+    .milestone b { display: block; font-size: 8px; }
+    .stack { display: grid; grid-template-columns: 93px 1fr; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stack-intro .eyebrow { font-size: 7.4px; }
+    .stack-intro p { margin-top: 3px; font-size: 6.7px; color: var(--muted); line-height: 1.4; }
+    .technologies { display: flex; justify-content: space-between; }
+    .technology { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 4px; }
+    .technology img { width: 23px; height: 23px; object-fit: contain; }
+    .technology b { display: block; font-size: 7.4px; }
+    .technology small { font-size: 6px; color: var(--muted); display: block; margin-top: 2px; }
+    .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .link-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; }
+    .link-top { display: grid; grid-template-columns: 72px 1fr; gap: 7px; align-items: center; }
+    .qr, .qr-placeholder { display: block; width: 72px; height: 72px; }
+    .qr-placeholder { border: 1px dashed #a3af9b; border-radius: 5px; background: #f1f3ed; display: grid; place-content: center; text-align: center; gap: 3px; color: var(--muted); }
+    .qr-placeholder strong { font-size: 19px; font-weight: 400; }
+    .qr-placeholder small { font-size: 6.3px; }
+    .link-card h3 { font-size: 10px; margin-bottom: 4px; }
+    .link-note { font-size: 7.2px; color: var(--muted); line-height: 1.5; }
+    .url { display: block; font-size: 6.6px; line-height: 1.35; overflow-wrap: anywhere; margin-top: 5px; }
+    .video-placeholder .url { color: var(--orange); font-size: 6.4px; font-weight: 600; }
+    .footer { border-top: 1px solid var(--line); padding-top: 4px; display: grid; grid-template-columns: 1fr auto; gap: 10px; font-size: 6px; line-height: 1.5; color: var(--muted); }
+    .footer a { text-decoration: underline; text-underline-offset: 1px; }
+    .footer-right { text-align: right; }
+    @media print { body { background: white; } .sheet { margin: 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+<main class="sheet" aria-label="FoodSeer project poster">
+  <header class="hero">
+    <div class="hero-top"><span class="eyebrow">NC State · CSC 510 · Fall 2026</span><span class="team-badge">TEAM <span data-group>11</span> / PROJECT 3</span></div>
+    <h1>FoodSeer</h1>
+    <p class="tagline">Better meals. Less waste. Smarter delivery.</p>
+    <svg class="hero-art" viewBox="0 0 174 80" fill="none" aria-hidden="true">
+      <circle cx="84" cy="40" r="35" stroke="#d8f58a" stroke-width="1.5"/><circle cx="84" cy="40" r="26" stroke="#6f8a72"/>
+      <path d="M19 18v19m6-19v19m6-19v19M19 31c0 10 12 10 12 0m-6 8v26M145 18c-8 10-8 25 0 25v22m0-47v25" stroke="#d8f58a" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M67 49c0-17 34-17 34 0M67 49h34M84 32v-4" stroke="#d8f58a" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M111 61c12 3 24 0 29-11" stroke="#e7a576" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="111" cy="61" r="3" fill="#e7a576"/>
+    </svg>
+  </header>
+
+  <section class="intro" aria-label="Mission and team">
+    <p class="members" data-members>Alex Tanton · Rohan Patel · Neelan Patel · Srikar Desemsetti · Kushal Upreti</p>
+    <p class="mission">Busy students juggle budgets, dietary restrictions and group plans while kitchens lose unsold food and drivers make extra trips. We extend FoodSeer into a connected food platform: rescue surplus portions, coordinate meals, audit ingredient tags and combine deliveries. Customers gain more useful choices; kitchens recover value; drivers can make fewer trips.</p>
+    <div class="stakeholders"><span><b>Customers</b> · value + dietary visibility</span><span><b>Groups</b> · shared choices + fair bills</span><span><b>Staff / admins</b> · rescue + oversight</span><span><b>Drivers</b> · combined routes + earnings</span></div>
+  </section>
+
+  <section aria-label="Team 11 contributions">
+    <div class="section-title"><h2>Six additions. One connected workflow.</h2><span>ADDED IN THE alex-tanton FORK · MERGED INTO dev</span></div>
+    <div class="columns">
+      <article class="column">
+        <div class="column-heading"><span class="number">01</span><h3>Rescue good food</h3></div>
+        <figure class="screen"><img src="assets/rescue.png" alt="Real staff rescue preview showing ranked customers and alert decisions"><figcaption>LIVE DEMO · staff preview of targeted rescue alerts</figcaption></figure>
+        <p class="feature"><b><a href="https://github.com/alex-tanton/FoodSeer/pull/4">Surplus marketplace</a></b>Discounted portions, pickup reservations, cancellation and collection; locked stock updates.</p>
+        <p class="feature"><b><a href="https://github.com/alex-tanton/FoodSeer/pull/5">Rescue matching</a></b>Rank customers using history, price and calories; filter saved allergens and cap alerts.</p>
+      </article>
+      <article class="column">
+        <div class="column-heading"><span class="number">02</span><h3>Coordinate the table</h3></div>
+        <figure class="screen"><img src="assets/group.png" alt="Real group room showing seated members and cross-contamination warnings"><figcaption>LIVE DEMO · group room with shared-cart warnings</figcaption></figure>
+        <p class="feature"><b><a href="https://github.com/alex-tanton/FoodSeer/pull/18">Group dining harmonizer</a></b>Join a room, compare member restrictions, flag tray conflicts and split the bill.</p>
+        <p class="feature"><b><a href="https://github.com/alex-tanton/FoodSeer/pull/20">Weekly meal planner</a></b>Plan across calorie targets, a weekly budget, repeat limits and pinned meal requests.</p>
+      </article>
+      <article class="column">
+        <div class="column-heading"><span class="number">03</span><h3>Improve each handoff</h3></div>
+        <figure class="screen"><img src="assets/audit.png" alt="Real allergen audit showing quinoa salad ingredients and a missing tree-nut tag"><figcaption>LIVE DEMO · ingredient evidence and suggested tags</figcaption></figure>
+        <p class="feature"><b><a href="https://github.com/alex-tanton/FoodSeer/pull/23">Ingredient allergen auditor</a></b>Compare recipes with declared tags; staff accept fixes or dismiss with a recorded reason.</p>
+        <p class="feature"><b><a href="https://github.com/alex-tanton/FoodSeer/pull/22">Driver batch dispatcher</a></b>Combine orders into routes with pickup precedence, freshness penalties and batch claims.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="evidence" aria-label="Measured evidence">
+    <p class="eyebrow">Measured in reproducible simulations · not field results</p>
+    <div class="metrics">
+      <a class="metric" href="https://github.com/alex-tanton/FoodSeer/blob/dev/docs/p3/M0_RESCUE.md"><strong>+104.7%</strong><small>surplus sell-through vs. equal-budget baseline</small></a>
+      <a class="metric" href="https://github.com/alex-tanton/FoodSeer/blob/dev/docs/p3/M0_DRIVER_BATCH.md"><strong>−38.7%</strong><small>route distance vs. single-order trips</small></a>
+      <a class="metric" href="https://github.com/alex-tanton/FoodSeer/blob/dev/docs/p3/M0_GROUP_DINING.md"><strong>358 / 358</strong><small>shared-cart allergen conflicts detected</small></a>
+    </div>
+    <p class="benchmark-note">Rescue: 20 scored seeds, median sell-through 0.809 vs. 0.395. Routing: 500 clusters, 2.99 → 1.83 mi. Group dining: 500 simulated groups.</p>
+    <div class="test-strip"><span><b>143 / 143</b> frontend tests</span><span><b>403 / 403</b> focused backend checks</span><span class="scope">JUnit / Mockito / Jest / H2 · scope and reports in poster sources</span></div>
+  </section>
+
+  <section class="roadmap" aria-label="Before Now Future milestones">
+    <div class="section-title"><h2>Built on a foundation. Ready for the next iteration.</h2><span>3 MILESTONES PER PHASE</span></div>
+    <div class="milestone-columns">
+      <div class="milestone-column">
+        <div class="phase"><b>BEFORE</b><small>Inherited at fork point</small></div>
+        <p class="milestone"><b>Personalize the order</b>Reuse quiz, local AI chat, accounts and restaurant ordering.</p>
+        <p class="milestone"><b>Understand daily needs</b>Retain fitness calorie budgets and pantry-paired recommendations.</p>
+        <p class="milestone"><b>Respond to incidents</b>Build on allergy trace-back, notices and the inherited test harness.</p>
+      </div>
+      <div class="milestone-column now">
+        <div class="phase"><b>NOW</b><small>Delivered · November</small></div>
+        <p class="milestone"><b>Recover leftovers</b>Publish reservable portions; rank and explain targeted rescue alerts.</p>
+        <p class="milestone"><b>Coordinate choices</b>Combine group rooms and split bills with weekly meal optimization.</p>
+        <p class="milestone"><b>Improve handoffs</b>Audit ingredient tags; sequence combined routes around freshness.</p>
+      </div>
+      <div class="milestone-column future">
+        <div class="phase"><b>FUTURE</b><small>Proposed · next month</small></div>
+        <p class="milestone"><b>Safety across changes</b>Recheck reopened offers; compare complete recipe evidence.</p>
+        <p class="milestone"><b>Live delivery visibility</b>Add GPS updates and traffic-aware ETAs to batch route progress.</p>
+        <p class="milestone"><b>Richer meal planning</b>Add macro-nutrient fields and stock-aware constraints to the planner.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack" aria-label="Technology stack">
+    <div class="stack-intro"><p class="eyebrow">The stack</p><p>Shared foundation.<br>New workflows.</p></div>
+    <div class="technologies">
+      <div class="technology"><img src="assets/stack/react.svg" alt="React icon"><span><b>React 18</b><small>Role-based UI</small></span></div>
+      <div class="technology"><img src="assets/stack/java.svg" alt="Java icon"><span><b>Java 21</b><small>Rules + routing</small></span></div>
+      <div class="technology"><img src="assets/stack/spring.svg" alt="Spring icon"><span><b>Spring Boot</b><small>REST + security</small></span></div>
+      <div class="technology"><img src="assets/stack/mysql.svg" alt="MySQL icon"><span><b>MySQL</b><small>Persistent data</small></span></div>
+      <div class="technology"><img src="assets/stack/ollama.svg" alt="Ollama icon"><span><b>Ollama</b><small>Local requests</small></span></div>
+      <div class="technology"><img src="assets/stack/githubactions.svg" alt="GitHub Actions icon"><span><b>Actions</b><small>Repeatable CI</small></span></div>
+    </div>
+  </section>
+
+  <section class="links" aria-label="Repository forum and walkthrough links">
+    <article class="link-card" data-link="repository"><a href="https://github.com/alex-tanton/FoodSeer">
+      <div class="link-top"><img class="qr" src="assets/qr-repository.svg" alt="Repository QR code"><div><h3>Explore the code</h3><p class="link-note">Team 11's fork<br>Source, tests and demos</p></div></div>
+      <span class="url">https://github.com/alex-tanton/FoodSeer</span>
+    </a></article>
+    <article class="link-card" data-link="discussion"><a href="https://github.com/alex-tanton/FoodSeer/discussions/3">
+      <div class="link-top"><img class="qr" src="assets/qr-discussion.svg" alt="Discussion QR code"><div><h3>Join the discussion</h3><p class="link-note">Public project forum<br>Questions + feedback</p></div></div>
+      <span class="url">https://github.com/alex-tanton/FoodSeer/discussions/3</span>
+    </a></article>
+    <article class="link-card video-placeholder" data-link="walkthrough"><a>
+      <div class="link-top"><div class="qr-placeholder"><strong>▷</strong><small>QR PLACEHOLDER</small></div><div><h3>See it in action</h3><p class="link-note">2–5 minute team demo<br>Video link to be added</p></div></div>
+      <span class="url">[ADD TEAM WALKTHROUGH VIDEO URL]</span>
+    </a></article>
+  </section>
+
+  <footer class="footer">
+    <p>Inherited foundation: <a href="https://github.com/DemarisKeleta/CSC510-Section2-Group7-Proj3">DemarisKeleta/CSC510-Section2-Group7-Proj3</a> · original: <a href="https://github.com/rishi082000/CSC510-Section2-Group7-Proj3">rishi082000</a> · fork point 9bde2b8.<br>New features credited to Team 11 via PRs #4, #5, #18, #20, #22 and #23. Metrics link to evaluation methods; editable sources include the reports.</p>
+    <p class="footer-right">US Letter · one page<br><a href="https://github.com/txt/se26f/blob/main/docs/submit/1/poster.md">CSC 510 poster requirements</a></p>
+  </footer>
+</main>
+</body>
+</html>
