@@ -4,7 +4,7 @@
 [![M0 Eval](https://github.com/DemarisKeleta/CSC510-Section2-Group7-Proj3/actions/workflows/m0-eval.yml/badge.svg?branch=main)](https://github.com/DemarisKeleta/CSC510-Section2-Group7-Proj3/actions/workflows/m0-eval.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE.md)
 
-🎬 **[Watch the Teaser Video](https://vimeo.com/1237864579?share=copy&fl=sv&fe=ci)** | 🎥 **[Watch the Feature Walk-through Demo](https://vimeo.com/1237853833?share=copy&fl=sv&fe=ci)**
+🎬 **[Watch the Teaser Video](https://youtu.be/cL2ti3Ff7g0)** | 🎥 **[Watch the Feature Walk-through Demo](https://youtu.be/TfzP7t7dgnU)**
 
 ---
 
