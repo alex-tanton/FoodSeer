@@ -24,6 +24,20 @@ Food Seer is an AI-assisted smart meal recommendation and restaurant ordering sy
 
 ---
 
+## 🚀 Project 3: Extensions & New Milestones
+
+In Project 3, FoodSeer is extended with four major, impressive milestones built cleanly on the inherited codebase:
+
+| Milestone | Capability | Documentation | Eval / Demo |
+| :--- | :--- | :--- | :--- |
+| **Surplus Food Marketplace** | Staff publish discounted excess portions; customers reserve pickup windows with immutable snapshots and concurrency locks. | [docs/surplus-marketplace.md](docs/surplus-marketplace.md) | In-app (`/surplus`) |
+| **Surplus Rescue Matching** | Intelligently targets surplus notifications using order history, calorie budgets, and strict allergen safety filtering. | [docs/p3/rescue.md](docs/p3/rescue.md) | `mvn -Dtest=M0RescueEval test`<br>`scripts/rescue-demo.sh` |
+| **Group Dining Harmonizer** | Collaborative group ordering sessions with automated multi-profile consensus, table cross-contamination auditing, and itemized split billing. | [docs/p3/group-dining.md](docs/p3/group-dining.md) | `mvn -Dtest=M0GroupDiningEval test`<br>`scripts/group-demo.sh` |
+| **Smart Weekly Meal Planner** | Multi-day AI meal planner scheduling meals against pantry stock, fitness calorie targets, and dietary rules with heuristic fallback. | [docs/p3/meal-planner.md](docs/p3/meal-planner.md) | `mvn -Dtest=M0MealPlannerEval test` |
+| **Driver Batch Dispatcher** | Multi-order batch suggestion, thermal freshness routing heuristics, and atomic route execution with pooled efficiency bonuses. | [docs/p3/driver-batching.md](docs/p3/driver-batching.md) | `mvn -Dtest=M0DriverBatchEval test`<br>`scripts/driver-demo.sh` |
+
+---
+
 ## 💡 About Food Seer
 
 Food Seer simplifies food decisions through guided personalization, eliminating menu decision fatigue:
@@ -166,6 +180,28 @@ npm run dead-code
 ## 🎯 Project 3 Scope & Extensions
 
 This repository serves as the baseline for **Project 3: Maintain & Extend**. The upcoming work will build directly upon this foundation:
+
+**Implemented extension: [Surplus food marketplace](docs/surplus-marketplace.md).**
+Staff/admins publish discounted prepared portions with ingredients, allergens,
+booking deadlines, and pickup windows. Customers reserve portions, choose pickup
+times, and pay at pickup. Open **Surplus Marketplace** in the navigation after
+logging in as a customer, staff member, or admin.
+
+**Implemented extension: [Surplus rescue matching](docs/p3/rescue.md).**
+When surplus is listed, FoodSeer alerts only the customers it is safe for
+(saved allergies, budget, calories left today, a daily alert cap), ranks them
+with an explainable score, and shows staff how much surplus was rescued.
+Run `scripts/rescue-demo.sh` for a no-setup demo. Eval: [M0 claim and results](docs/p3/M0_RESCUE.md).
+
+**Implemented extension: [Weekly meal planner](docs/p3/meal-planner.md).**
+Extends Personal Diet from "what fits today" to a planned week. It plans
+breakfast, lunch and dinner from the menu so each day lands near the customer's
+calorie target (goal + calories burned). It never plans their allergens, stays
+under a weekly spending limit, limits repeats, and honors requests like "pizza on
+Friday". Customers can swap any meal, order today's meals in one click, and see
+planned vs. eaten calories. A local LLM can optionally read typed requests; its
+answer is checked against what was typed. Eval: [M0 claim and results](docs/p3/M0_MEAL_PLANNER.md)
+(scored run: FAIL, at 79.4% of days on target against an 80% bar).
 
 1. **Four Major Milestones**: High-impact feature expansions to be planned and delivered.
 2. **Regression Guarantees**: All inherited Project 2 unit tests and M0 trace-back evals continue passing.
